@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CALC/01 · Clear Calculator</title>
+  <meta name="description" content="A transparent 3D calculator with clicky keys.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The stage gives us perspective. Everything 3D lives inside .device -->
+  <main class="stage" id="stage">
+    <div class="floor-shadow" id="floorShadow" aria-hidden="true"></div>
+
+    <div class="device" id="device" role="application" aria-label="Calculator">
+
+        <!-- The clear case: back plate, inner parts, four edges, top plate -->
+        <div class="case-back" aria-hidden="true"></div>
+        <div class="inner" aria-hidden="true">
+          <span class="trace t1"></span>
+          <span class="trace t2"></span>
+          <span class="trace t3"></span>
+          <span class="inner-label">CALC/01 · REV A</span>
+        </div>
+        <div class="edge edge-n" aria-hidden="true"></div>
+        <div class="edge edge-s" aria-hidden="true"></div>
+        <div class="edge edge-e" aria-hidden="true"></div>
+        <div class="edge edge-w" aria-hidden="true"></div>
+        <div class="case-top" aria-hidden="true">
+          <span class="screw s1"></span><span class="screw s2"></span>
+          <span class="screw s3"></span><span class="screw s4"></span>
+        </div>
+
+        <!-- Labels and display, sitting on the top plate -->
+        <div class="panel">
+          <div class="brand">
+            <span class="led" id="led"></span>
+            <span>CALC/01</span>
+          </div>
+          <div class="display">
+            <div class="display-memory" id="memory" aria-hidden="true">&nbsp;</div>
+            <output class="display-value" id="value" aria-live="polite">0</output>
+          </div>
+        </div>
+
+        <!-- The keys. data-key is what each key does -->
+        <div class="keys" id="keys">
+          <button class="key fn-clear" data-key="C"  aria-label="Clear">C</button>
+          <button class="key fn-op"    data-key="/"  aria-label="Divide">÷</button>
+          <button class="key fn-op"    data-key="*"  aria-label="Multiply">×</button>
+          <button class="key fn-op"    data-key="-"  aria-label="Minus">−</button>
+
+          <button class="key" data-key="7">7</button>
+          <button class="key" data-key="8">8</button>
+          <button class="key" data-key="9">9</button>
+          <button class="key fn-op tall" data-key="+" aria-label="Plus">+</button>
+
+          <button class="key" data-key="4">4</button>
+          <button class="key" data-key="5">5</button>
+          <button class="key" data-key="6">6</button>
+
+          <button class="key" data-key="1">1</button>
+          <button class="key" data-key="2">2</button>
+          <button class="key" data-key="3">3</button>
+          <button class="key fn-equals tall" data-key="=" aria-label="Equals">=</button>
+
+          <button class="key wide" data-key="0">0</button>
+          <button class="key" data-key="." aria-label="Decimal point">.</button>
+        </div>
+    </div>
+
+    <p class="hint">click, hold and drag to spin · type to calculate</p>
+  </main>
+
+  <script src="sound.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+/* CALC/01 · a clear 3D calculator
+   Pure CSS 3D: every part is a flat <div> turned and pushed in space.
+   No images, no libraries, so it stays light on older phones.          */
+
+:root {
+  --W: 320px;          /* case width  */
+  --H: 548px;          /* case height */
+  --T: 26px;           /* case thickness */
+  --keyH: 18px;        /* how tall a key stands */
+
+  --ink: #1a1a1a;
+  --orange: 255, 86, 20;   /* operator keys (RGB, used with alpha) */
+  --blue: 40, 110, 255;    /* clear key */
+  --acrylic: 205, 232, 228;/* slight green tint of real acrylic edges */
+
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: hidden;
+}
+
+/* ---------- Stage ---------- */
+.stage {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  touch-action: none;           /* lets us drag to spin on phones */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.floor-shadow {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 300px; height: 90px;
+  margin: 230px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.16), rgba(0,0,0,0));
+  transform: translate(var(--sx, 0px), 0) scale(var(--fit, 1));
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  bottom: 18px; left: 0; right: 0;
+  margin: 0;
+  text-align: center;
+  font: 11px/1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #b4b4b4;
+}
+
+/* ---------- The device (rotated by script.js) ---------- */
+.device {
+  position: relative;
+  width: var(--W);
+  height: var(--H);
+  transform-style: preserve-3d;
+  transform: scale(var(--fit, 1)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  pointer-events: none;   /* only keys and the sound button catch clicks */
+}
+.key { pointer-events: auto; }
+
+.device > * { position: absolute; }
+
+/* Top and back plates of the clear case */
+.case-top, .case-back {
+  inset: 0;
+  border-radius: 6px;
+}
+.case-top {
+  transform: translateZ(0);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 38%),
+    rgba(240, 246, 245, .22);
+  border: 1px solid rgba(var(--acrylic), .9);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+  pointer-events: none;
+}
+.case-back {
+  transform: translateZ(calc(var(--T) * -1));
+  background: rgba(230, 236, 235, .35);
+  border: 1px solid rgba(0,0,0,.08);
+}
+
+/* Four edges: each starts flat and folds back by 90° */
+.edge { background: rgba(var(--acrylic), .55); border: 1px solid rgba(255,255,255,.6); }
+.edge-n { left: 0; top: 0;    width: 100%; height: var(--T); transform-origin: top;    transform: rotateX(-90deg); }
+.edge-s { left: 0; bottom: 0; width: 100%; height: var(--T); transform-origin: bottom; transform: rotateX(90deg);  background: rgba(var(--acrylic), .75); }
+.edge-e { top: 0;  right: 0;  height: 100%; width: var(--T); transform-origin: right;  transform: rotateY(-90deg); background: rgba(var(--acrylic), .65); }
+.edge-w { top: 0;  left: 0;   height: 100%; width: var(--T); transform-origin: left;   transform: rotateY(90deg); }
+
+/* Screws in the corners */
+.screw {
+  position: absolute;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4f4f4, #9a9a9a);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+}
+.screw::after { /* the little slot */
+  content: ""; position: absolute; left: 1px; right: 1px; top: 4px; height: 1px; background: rgba(0,0,0,.35);
+  transform: rotate(35deg);
+}
+.s1 { left: 8px; top: 8px; } .s2 { right: 8px; top: 8px; }
+.s3 { left: 8px; bottom: 8px; } .s4 { right: 8px; bottom: 8px; }
+
+/* Inside parts you can see through the clear case */
+.inner {
+  inset: 18px;
+  transform: translateZ(calc(var(--T) * -0.6));
+  border: 1px solid rgba(0,0,0,.06);
+  border-radius: 3px;
+  background-image:
+    linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.inner > * { position: absolute; }
+.trace  { background: rgba(var(--orange), .25); height: 1px; }
+.t1 { left: 86px;  top: 40px; width: 140px; }
+.t2 { left: 20px;  top: 70px; width: 1px; height: 360px; }
+.t3 { left: 20px;  top: 430px; width: 200px; }
+.inner-label { left: 12px; bottom: 10px; font: 8px/1 var(--mono); letter-spacing: .12em; color: rgba(0,0,0,.25); }
+
+/* ---------- Panel: brand row and display ---------- */
+.panel {
+  left: 22px; right: 22px; top: 22px;
+  transform: translateZ(1px);
+}
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  height: 22px;
+  font: 600 11px/1 var(--mono);
+  letter-spacing: .18em;
+}
+.led {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgb(var(--orange));
+  box-shadow: 0 0 6px rgba(var(--orange), .8);
+  transition: opacity .08s;
+}
+.led.off { opacity: .25; }
+
+
+.display {
+  margin-top: 10px;
+  height: 96px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 60%);
+  border: 1px solid rgba(0,0,0,.14);
+  color: #111;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.05);
+  font-family: var(--mono);
+  overflow: hidden;
+}
+.display-memory { font-size: 12px; letter-spacing: .1em; color: rgba(0,0,0,.45); text-align: right; height: 14px; }
+.display-value  { font-size: 40px; line-height: 1; text-align: right; white-space: nowrap; letter-spacing: -.02em; }
+.display-value.small { font-size: 28px; }
+
+/* ---------- Keys ---------- */
+.keys {
+  left: 22px; right: 22px; bottom: 22px;
+  height: 348px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 12px;
+  transform-style: preserve-3d;
+  transform: translateZ(1px);
+}
+.tall { grid-row: span 2; }
+.wide { grid-column: span 2; }
+
+/* A key is a small open box: one top + four sides.
+   --p is how far the key is "up": 1 = resting, .3 = pressed */
+.key {
+  --p: 1;
+  --squash: 1;   /* top shrinks a little when pressed, so you see it go in */
+  --top:  rgba(255,255,255,.18);   /* number keys: clear */
+  --side: rgba(255,255,255,.22);
+  --line: rgba(0,0,0,.16);
+  position: relative;
+  padding: 0; margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  touch-action: manipulation;
+  outline: none;
+}
+.key.is-down { --p: .04; --squash: .9; }
+
+.key > span {
+  position: absolute;
+  transition: transform .05s ease-out, filter .05s;
+}
+.key:not(.is-down) > span { transition-duration: .14s; transition-timing-function: cubic-bezier(.3, 1.6, .5, 1); } /* tiny bounce back */
+
+.k-top {
+  inset: 0;
+  display: grid; place-items: center;
+  border-radius: 4px;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.7), rgba(255,255,255,0) 55%),
+    var(--top);
+  border: 1px solid var(--line);
+  font: 500 22px/1 var(--sans);
+  transform: translateZ(calc(var(--keyH) * var(--p))) scale(var(--squash));
+}
+.key.is-down .k-top {
+  filter: brightness(.88);
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.22);
+}
+.k-n, .k-s { left: 0; width: 100%; height: var(--keyH); background: var(--side); border: 1px solid var(--line); }
+.k-e, .k-w { top: 0; height: 100%; width: var(--keyH); background: var(--side); border: 1px solid var(--line); }
+.k-n { top: 0;    transform-origin: top;    transform: rotateX(90deg)  scaleY(var(--p)); }
+.k-s { bottom: 0; transform-origin: bottom; transform: rotateX(-90deg) scaleY(var(--p)); filter: brightness(.94); }
+.k-e { right: 0;  transform-origin: right;  transform: rotateY(90deg)  scaleX(var(--p)); filter: brightness(.97); }
+.k-w { left: 0;   transform-origin: left;   transform: rotateY(-90deg) scaleX(var(--p)); }
+
+/* Function keys: still see-through, but tinted */
+.fn-op     { --top: rgba(var(--orange), .38); --side: rgba(var(--orange), .5);  --line: rgba(var(--orange), .7); }
+.fn-equals { --top: rgba(var(--orange), .7);  --side: rgba(var(--orange), .8);  --line: rgba(var(--orange), .95); }
+.fn-clear  { --top: rgba(var(--blue), .3);    --side: rgba(var(--blue), .42);   --line: rgba(var(--blue), .6); }
+.fn-op .k-top, .fn-equals .k-top { font-size: 26px; }
+
+/* Keyboard focus ring */
+.key:focus-visible .k-top { box-shadow: 0 0 0 2px rgb(var(--orange)); }
+
+/* People who prefer less motion get no bounce */
+@media (prefers-reduced-motion: reduce) {
+  .key > span, .key:not(.is-down) > span { transition: none; }
+}
